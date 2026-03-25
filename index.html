@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma!cr¡ado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --slide-count: 5;
+      --transition-duration: 900ms;
+      --transition-easing: cubic-bezier(0.77, 0, 0.175, 1);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+    }
+
+    /* ── Slider wrapper ── */
+    .slider {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Track holds all slides side-by-side ── */
+    .slider__track {
+      display: flex;
+      width: calc(var(--slide-count) * 100vw);
+      height: 100%;
+      will-change: transform;
+      transition: transform var(--transition-duration) var(--transition-easing);
+    }
+
+    /* ── Individual slide ── */
+    .slide {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* ── Parallax background ── */
+    .slide__bg {
+      position: absolute;
+      inset: 0;
+      /* Slightly wider than the slide to allow parallax travel */
+      width: 120%;
+      height: 100%;
+      left: -10%;
+      background-size: cover;
+      background-position: center;
+      will-change: transform;
+      transition: transform var(--transition-duration) var(--transition-easing);
+    }
+
+    /* Dark gradient overlay that fades image to black */
+    .slide__bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.15) 0%,
+        rgba(0, 0, 0, 0.45) 50%,
+        rgba(0, 0, 0, 0.82) 100%
+      );
+    }
+
+    /* Slide backgrounds */
+    .slide--charcuteria .slide__bg {
+      background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?w=1800&auto=format&fit=crop&q=80');
+    }
+    .slide--sandwiches .slide__bg {
+      background-image: url('https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=1800&auto=format&fit=crop&q=80');
+    }
+    .slide--cafe .slide__bg {
+      background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1800&auto=format&fit=crop&q=80');
+    }
+    .slide--espacio .slide__bg {
+      background-image: url('https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=1800&auto=format&fit=crop&q=80');
+    }
+
+    /* ── Content container ── */
+    .slide__content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 5vw 8vh;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .slide__eyebrow {
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-weight: 300;
+      font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 0.75rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 600ms 250ms ease, transform 600ms 250ms ease;
+    }
+
+    .slide__brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 700ms 350ms ease, transform 700ms 350ms ease;
+    }
+
+    .slide__brand-logo {
+      height: 6rem;
+      width: auto;
+    }
+
+    .slide__brand em {
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-style: normal;
+      font-weight: 300;
+      font-size: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .slide__divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.5);
+      margin: 1.4rem auto;
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: opacity 500ms 450ms ease, transform 600ms 450ms ease;
+    }
+
+    .slide__tagline {
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-weight: 300;
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      letter-spacing: 0.12em;
+      color: rgba(255, 255, 255, 0.7);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 600ms 550ms ease, transform 600ms 550ms ease;
+    }
+
+    /* Animate-in class applied to the active slide */
+    .slide.is-active .slide__eyebrow,
+    .slide.is-active .slide__brand,
+    .slide.is-active .slide__tagline {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.is-active .slide__divider {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    /* ── Closing / patience slide ── */
+    .slide--patience {
+      background: #0a0a0a;
+    }
+
+    .slide--patience .slide__content {
+      justify-content: center;
+      padding-bottom: 0;
+    }
+
+    .patience__logo {
+      margin-bottom: 4rem;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 700ms 200ms ease, transform 700ms 200ms ease;
+    }
+
+    .patience__logo img {
+      height: clamp(1.4rem, 3.5vw, 5rem);
+      width: auto;
+      opacity: 0.25;
+      filter: brightness(0) invert(1);
+    }
+
+    .slide--patience.is-active .patience__logo {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .patience__headline {
+      font-family: "Playfair Display", serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-size: clamp(2rem, 5.5vw, 4rem);
+      line-height: 1.15;
+      color: #fff;
+      max-width: 680px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 800ms 350ms ease, transform 800ms 350ms ease;
+    }
+
+    .slide--patience.is-active .patience__headline {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .patience__sub {
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-weight: 300;
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 1.5rem;
+      opacity: 0;
+      transition: opacity 700ms 550ms ease;
+    }
+
+    .slide--patience.is-active .patience__sub {
+      opacity: 1;
+    }
+
+    .patience__cta {
+      margin-top: 3rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-weight: 400;
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 700ms 700ms ease, transform 700ms 700ms ease, background 220ms ease, border-color 220ms ease;
+    }
+
+    .slide--patience.is-active .patience__cta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .patience__cta:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .patience__cta svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* ── Navigation arrows ── */
+    .nav-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 200ms, opacity 300ms;
+      color: #fff;
+      padding: 0;
+      outline: none;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .nav-arrow--prev {
+      left: 24px;
+    }
+
+    .nav-arrow--next {
+      right: 24px;
+    }
+
+    .nav-arrow.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-arrow svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    /* ── Dot indicators ── */
+    .nav-dots {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background 300ms, transform 300ms;
+      outline: none;
+    }
+
+    .nav-dot.is-active {
+      background: #fff;
+      transform: scale(1.4);
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.6);
+      z-index: 100;
+      transition: width var(--transition-duration) var(--transition-easing);
+    }
+
+    /* ── Wordmark top-left ── */
+    .wordmark {
+      position: fixed;
+      top: 28px;
+      left: 32px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .wordmark img {
+      height: 2rem;
+    }
+
+    /* ── Slide counter ── */
+    .slide-counter {
+      position: fixed;
+      top: 28px;
+      right: 32px;
+      z-index: 100;
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* ── Swipe hint (visible only on first load) ── */
+    .swipe-hint {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      font-family: "Afacad Flux", sans-serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "slnt" 0;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      transition: opacity 600ms;
+    }
+
+    .swipe-hint__arrow {
+      width: 28px;
+      height: 28px;
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      transform: rotate(-45deg) translateY(4px);
+      animation: swipeHintBounce 1.6s ease-in-out infinite;
+    }
+
+    .malcriadologo {
+      font-family: "Playfair Display", serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      text-transform: none;
+    }
+    .malcriadologo .l {
+      font-size: 120%;
+    }
+
+    @keyframes swipeHintBounce {
+      0%, 100% { transform: rotate(-45deg) translateX(0) translateY(0); }
+      50%       { transform: rotate(-45deg) translateX(6px) translateY(-6px); }
+    }
+
+    .swipe-hint.is-hidden {
+      opacity: 0;
+    }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 600px) {
+      .nav-arrow {
+        width: 40px;
+        height: 40px;
+      }
+      .nav-arrow--prev { left: 12px; }
+      .nav-arrow--next { right: 12px; }
+      .wordmark { left: 16px; top: 20px; }
+      .slide-counter { right: 16px; top: 20px; }
+    }
+
+    @media (hover: none) {
+      .nav-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed UI chrome -->
+  <span class="wordmark"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" /></span>
+  <span class="slide-counter" id="slideCounter">01 / 05</span>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Slider -->
+  <div class="slider" id="slider">
+    <div class="slider__track" id="sliderTrack">
+
+      <!-- 1. Charcutería -->
+      <div class="slide slide--charcuteria is-active" role="group" aria-label="Slide 1 de 5">
+        <div class="slide__bg" data-parallax></div>
+        <div class="slide__content">
+          <p class="slide__eyebrow">Embutidos artesanales</p>
+          <h1 class="slide__brand"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" class="slide__brand-logo" /><em>Charcutería</em></h1>
+          <div class="slide__divider"></div>
+          <p class="slide__tagline">Selección de embutidos y quesos de proximidad</p>
+        </div>
+      </div>
+
+      <!-- 2. Sandwiches -->
+      <div class="slide slide--sandwiches" role="group" aria-label="Slide 2 de 5">
+        <div class="slide__bg" data-parallax></div>
+        <div class="slide__content">
+          <p class="slide__eyebrow">Pan de masa madre</p>
+          <h1 class="slide__brand"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" class="slide__brand-logo" /><em>Sandwiches</em></h1>
+          <div class="slide__divider"></div>
+          <p class="slide__tagline">Bocadillos con pan artesanal y producto local</p>
+        </div>
+      </div>
+
+      <!-- 3. Café -->
+      <div class="slide slide--cafe" role="group" aria-label="Slide 3 de 5">
+        <div class="slide__bg" data-parallax></div>
+        <div class="slide__content">
+          <p class="slide__eyebrow">Especialidad de origen</p>
+          <h1 class="slide__brand"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" class="slide__brand-logo" /><em>Café</em></h1>
+          <div class="slide__divider"></div>
+          <p class="slide__tagline">Café de especialidad con latte art</p>
+        </div>
+      </div>
+
+      <!-- 4. Espacio -->
+      <div class="slide slide--espacio" role="group" aria-label="Slide 4 de 5">
+        <div class="slide__bg" data-parallax></div>
+        <div class="slide__content">
+          <p class="slide__eyebrow">Bar · Co-working</p>
+          <h1 class="slide__brand"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" class="slide__brand-logo" /><em>Espacio</em></h1>
+          <div class="slide__divider"></div>
+          <p class="slide__tagline">Un lugar para trabajar, comer y encontrarse</p>
+        </div>
+      </div>
+
+      <!-- 5. Patience / closing panel -->
+      <div class="slide slide--patience" role="group" aria-label="Slide 5 de 5">
+        <div class="slide__content">
+          <p class="patience__logo"><img src="img/malcriado_logo.svg" alt="Ma!cr¡ado" /></p>
+          <h2 class="patience__headline">Paciencia...<br/>no tardamos mucho.</h2>
+          <p class="patience__sub">Algo bueno está por llegar</p>
+          <a
+            href="https://www.instagram.com/Ma!cr¡ado"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="patience__cta"
+            aria-label="Seguir Ma!cr¡ado en Instagram"
+          >
+            <!-- Instagram icon -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+            Seguir en Instagram
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /.slider__track -->
+  </div><!-- /.slider -->
+
+  <!-- Navigation arrows -->
+  <button class="nav-arrow nav-arrow--prev is-hidden" id="prevBtn" aria-label="Diapositiva anterior">
+    <svg viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="nav-arrow nav-arrow--next" id="nextBtn" aria-label="Diapositiva siguiente">
+    <svg viewBox="0 0 24 24" stroke-width="1.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+
+  <!-- Dot indicators -->
+  <nav class="nav-dots" id="navDots" aria-label="Navegación de diapositivas"></nav>
+
+  <!-- Swipe hint -->
+  <div class="swipe-hint" id="swipeHint" aria-hidden="true">
+    <div class="swipe-hint__arrow"></div>
+    <span>Desliza</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SLIDE_COUNT = 5;
+      const track      = document.getElementById('sliderTrack');
+      const slides     = Array.from(track.querySelectorAll('.slide'));
+      const dotsNav    = document.getElementById('navDots');
+      const prevBtn    = document.getElementById('prevBtn');
+      const nextBtn    = document.getElementById('nextBtn');
+      const counter    = document.getElementById('slideCounter');
+      const progressEl = document.getElementById('progressBar');
+      const swipeHint  = document.getElementById('swipeHint');
+      const bgEls      = Array.from(track.querySelectorAll('[data-parallax]'));
+
+      let current   = 0;
+      let isMoving  = false;
+      let hintHidden = false;
+
+      // ── Build dot indicators ──────────────────────────────────────────────
+      slides.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-dot' + (i === 0 ? ' is-active' : '');
+        btn.setAttribute('aria-label', 'Ir a la diapositiva ' + (i + 1));
+        btn.addEventListener('click', () => goTo(i));
+        dotsNav.appendChild(btn);
+      });
+
+      const dots = Array.from(dotsNav.querySelectorAll('.nav-dot'));
+
+      // ── Parallax helper ───────────────────────────────────────────────────
+      // Shift each bg element by ±offset relative to its slide's displacement.
+      // A factor < 1 makes the bg move slower → classic parallax feel.
+      function applyParallax(targetIndex, progress) {
+        const PARALLAX_FACTOR = 0.35;
+        bgEls.forEach((bg, i) => {
+          const delta = (i - targetIndex - progress) * PARALLAX_FACTOR * 100;
+          bg.style.transform = 'translateX(' + delta + '%)';
+        });
+      }
+
+      // ── Core navigation ───────────────────────────────────────────────────
+      function goTo(index) {
+        if (index === current || isMoving) return;
+        isMoving = true;
+
+        // Remove active class from old slide
+        slides[current].classList.remove('is-active');
+        dots[current].classList.remove('is-active');
+
+        current = index;
+
+        // Move track
+        track.style.transform = 'translateX(-' + (current * 100) + 'vw)';
+
+        // Apply parallax immediately (CSS transition handles smooth motion)
+        applyParallax(current, 0);
+
+        // Activate new slide
+        slides[current].classList.add('is-active');
+        dots[current].classList.add('is-active');
+
+        // Update counter
+        counter.textContent =
+          String(current + 1).padStart(2, '0') + ' / ' +
+          String(SLIDE_COUNT).padStart(2, '0');
+
+        // Update progress bar
+        progressEl.style.width = ((current / (SLIDE_COUNT - 1)) * 100) + '%';
+
+        // Update arrows
+        prevBtn.classList.toggle('is-hidden', current === 0);
+        nextBtn.classList.toggle('is-hidden', current === SLIDE_COUNT - 1);
+
+        // Hide swipe hint on first navigation
+        if (!hintHidden) {
+          hintHidden = true;
+          swipeHint.classList.add('is-hidden');
+        }
+
+        const transVal = getComputedStyle(document.documentElement)
+          .getPropertyValue('--transition-duration').trim();
+        const dur = transVal.endsWith('ms')
+          ? parseFloat(transVal)
+          : parseFloat(transVal) * 1000 || 900;
+
+        setTimeout(() => { isMoving = false; }, dur);
+      }
+
+      function prev() { if (current > 0) goTo(current - 1); }
+      function next() { if (current < SLIDE_COUNT - 1) goTo(current + 1); }
+
+      // ── Button listeners ─────────────────────────────────────────────────
+      prevBtn.addEventListener('click', prev);
+      nextBtn.addEventListener('click', next);
+
+      // ── Keyboard navigation ───────────────────────────────────────────────
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+        if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prev();
+      });
+
+      // ── Touch / swipe support ─────────────────────────────────────────────
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const SWIPE_THRESHOLD = 50;
+
+      document.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > SWIPE_THRESHOLD) {
+          if (dx < 0) next(); else prev();
+        }
+      }, { passive: true });
+
+      // ── Mouse wheel / trackpad support ────────────────────────────────────
+      let wheelCooldown = false;
+      document.addEventListener('wheel', (e) => {
+        if (wheelCooldown || isMoving) return;
+        wheelCooldown = true;
+        if (e.deltaX > 30 || e.deltaY > 30) next();
+        if (e.deltaX < -30 || e.deltaY < -30) prev();
+        setTimeout(() => { wheelCooldown = false; }, 1000);
+      }, { passive: true });
+
+      // ── Initial state ─────────────────────────────────────────────────────
+      progressEl.style.width = '0%';
+      applyParallax(0, 0);
+
+      // Hide swipe hint after 4 seconds if user hasn't interacted
+      setTimeout(() => {
+        if (!hintHidden) {
+          hintHidden = true;
+          swipeHint.classList.add('is-hidden');
+        }
+      }, 4000);
+
+    }());
+  </script>
+</body>
+</html>
